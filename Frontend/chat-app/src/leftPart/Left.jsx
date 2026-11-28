@@ -17,7 +17,7 @@ function Left({ onSelectUser, setLoggedUser }) {
     const fetchProfile = async () => {
       try {
         const response = await fetch(
-          "http://localhost:3004/user/profile",
+          "https://chatapp-mht6.onrender.com/user/profile",
           {
             method: "GET",
             credentials: "include",
@@ -44,7 +44,7 @@ function Left({ onSelectUser, setLoggedUser }) {
       setIsLoggingOut(true);
 
       const response = await fetch(
-        "http://localhost:3004/user/logout",
+        "https://chatapp-mht6.onrender.com/user/logout",
         {
           method: "POST",
           credentials: "include",
