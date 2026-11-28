@@ -33,7 +33,7 @@ function Signup({ setLoggedUser }) {
 
     try {
       const response = await fetch(
-        "http://localhost:3004/user/signup",
+        "https://chatapp-mht6.onrender.com/user/signup",
         {
           method: "POST",
           headers: {
@@ -47,12 +47,12 @@ function Signup({ setLoggedUser }) {
       const data = await response.json();
 
       if (!response.ok) {
-        setError(data.message || "Signup failed");
+        setError(data.error || "Signup failed");
         return;
       }
 
       const profileResponse = await fetch(
-        "http://localhost:3004/user/profile",
+        "https://chatapp-mht6.onrender.com/user/profile",
         {
           method: "GET",
           credentials: "include",
@@ -62,7 +62,9 @@ function Signup({ setLoggedUser }) {
       const profileData = await profileResponse.json();
 
       if (!profileResponse.ok) {
-        setError("Signup successful, but session could not be verified. Please login.");
+        setError(
+          "Signup successful, but session could not be verified. Please login."
+        );
         return;
       }
 

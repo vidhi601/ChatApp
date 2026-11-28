@@ -30,7 +30,7 @@ function Login({ setLoggedUser }) {
 
     try {
       const response = await fetch(
-        "http://localhost:3004/user/login",
+        "https://chatapp-mht6.onrender.com/user/login",
         {
           method: "POST",
           headers: {
@@ -49,7 +49,7 @@ function Login({ setLoggedUser }) {
       }
 
       const profileResponse = await fetch(
-        "http://localhost:3004/user/profile",
+        "https://chatapp-mht6.onrender.com/user/profile",
         {
           method: "GET",
           credentials: "include",
@@ -65,7 +65,6 @@ function Login({ setLoggedUser }) {
         return;
       }
 
-      // NEW: Send logged-in user data to App.jsx
       setLoggedUser(profileData.user);
 
       console.log("Logged-in user profile:", profileData.user);
