@@ -9,11 +9,6 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
   const [messages, setMessages] = useState([]);
 
   useEffect(() => {
-    console.log("Selected user ID:", selectedUser?._id);
-    console.log("Online users in Right:", onlineUsers);
-  }, [selectedUser, onlineUsers]);
-
-  useEffect(() => {
     if (!selectedUser) {
       setMessages([]);
       return;
@@ -51,7 +46,7 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
             );
           });
         } else {
-          console.error("Failed to fetch messages:", data.error || data.message);
+          console.error("Failed to fetch messages:", data.message);
         }
       } catch (error) {
         console.error("Failed to fetch messages:", error);
@@ -61,12 +56,14 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
     fetchMessages();
 
     const handleNewMessage = (newMessage) => {
+      console.log("NEW MESSAGE RECEIVED:", newMessage);
+
       const senderId =
         typeof newMessage.sender === "object"
           ? newMessage.sender._id
           : newMessage.sender;
 
-      if (senderId === selectedUser._id) {
+      if (String(senderId) === String(selectedUser._id)) {
         setMessages((prev) => {
           const alreadyExists = prev.some(
             (message) => message._id === newMessage._id
