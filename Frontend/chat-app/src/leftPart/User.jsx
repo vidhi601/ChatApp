@@ -1,14 +1,15 @@
 
 import React, { useEffect, useState } from 'react';
 import Users from "./Users";
-function User({ search = '',onSelectUser }) {
+
+function User({ search = '', onSelectUser }) {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          'http://localhost:3004/user/users',
+          'https://chatapp-mht6.onrender.com/user/users',
           {
             method: 'GET',
             credentials: 'include',
@@ -40,13 +41,12 @@ function User({ search = '',onSelectUser }) {
   });
 
   return (
-<div className="mt-3 flex flex-col flex-1 min-h-0">
-        <h1 className="px-2 py-3 text-white bg-slate-700 font-semibold rounded-lg">
+    <div className="mt-3 flex flex-col flex-1 min-h-0">
+      <h1 className="px-2 py-3 text-white bg-slate-700 font-semibold rounded-lg">
         Message
       </h1>
 
       <div className="flex-1 min-h-0 overflow-y-auto hide-scroll">
-      
         {filteredUsers.length > 0 ? (
           filteredUsers.map((person) => (
             <Users
