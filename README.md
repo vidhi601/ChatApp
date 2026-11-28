@@ -36,9 +36,4 @@ Currently under development. More features will be added as the project progress
 
 Do not commit `.env` files, database credentials, JWT secrets, or passwords.
 
-.Future Improvements
 
-- User list and chat interface
-- Send and receive messages
-- Real-time messaging
-- Improved authentication and error handling
