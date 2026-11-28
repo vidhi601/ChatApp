@@ -1,7 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import Users from './users';
-
+import Users from "./Users";
 function User({ search = '',onSelectUser }) {
   const [users, setUsers] = useState([]);
 
