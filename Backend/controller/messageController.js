@@ -1,6 +1,6 @@
+
 import Message from "../models/message.js";
 import User from "../models/user.js";
-
 
 export const sendMessage = async (req, res) => {
   try {
@@ -28,9 +28,16 @@ export const sendMessage = async (req, res) => {
       text: text.trim(),
     });
 
+    const io = req.app.get("io");
+
+    
+    io.to(receiverId.toString()).emit("newMessage", message);
+
     return res.status(201).json(message);
+
   } catch (error) {
     console.error(error);
+
     return res.status(500).json({
       message: "Failed to send message",
     });
@@ -51,8 +58,10 @@ export const getMessages = async (req, res) => {
     }).sort({ createdAt: 1 });
 
     return res.status(200).json(messages);
+
   } catch (error) {
     console.error(error);
+
     return res.status(500).json({
       message: "Failed to fetch messages",
     });

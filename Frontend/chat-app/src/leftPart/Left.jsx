@@ -1,37 +1,74 @@
 
-import React, { useEffect, useState } from 'react';
-import Search from './Search';
-import User from './User';
-import Logout from './Logout';
-import { Link } from 'react-router-dom';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-function Left({ onSelectUser }) {
-  const [loggedUser, setLoggedUser] = useState(null);
-  const [search, setSearch] = useState('');
+import Search from "./Search";
+import User from "./User";
+import Logout from "./Logout";
+
+function Left({ onSelectUser, setLoggedUser }) {
+  const [loggedUser, setLocalLoggedUser] = useState(null);
+  const [search, setSearch] = useState("");
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         const response = await fetch(
-          'http://localhost:3004/user/profile',
+          "http://localhost:3004/user/profile",
           {
-            method: 'GET',
-            credentials: 'include',
+            method: "GET",
+            credentials: "include",
           }
         );
 
         const data = await response.json();
 
         if (response.ok) {
-          setLoggedUser(data.user);
+          setLocalLoggedUser(data.user);
         }
       } catch (error) {
-        console.log('Failed to fetch profile:', error);
+        console.log("Failed to fetch profile:", error);
       }
     };
 
     fetchProfile();
   }, []);
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    try {
+      setIsLoggingOut(true);
+
+      const response = await fetch(
+        "http://localhost:3004/user/logout",
+        {
+          method: "POST",
+          credentials: "include",
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Logout failed");
+      }
+
+      setLoggedUser(null);
+      onSelectUser(null);
+
+      navigate("/", { replace: true });
+
+    } catch (error) {
+      console.error("Logout failed:", error);
+      alert("Logout failed. Please try again.");
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <div className="flex flex-col w-[30%] h-screen bg-black text-white">
@@ -55,13 +92,18 @@ function Left({ onSelectUser }) {
 
       <Search onSearchChange={setSearch} />
 
-      <div className="flex-1 min-h-0">
-        <User search={search} onSelectUser={onSelectUser}/>
+      <div className="flex-1 min-h-0 overflow-hidden flex flex-col">
+        <User search={search} onSelectUser={onSelectUser} />
       </div>
 
-      <Link to="/signup" className="mt-auto p-3 shrink-0">
+      <button
+        type="button"
+        onClick={handleLogout}
+        disabled={isLoggingOut}
+        className="mt-auto p-3 shrink-0 cursor-pointer disabled:opacity-50"
+      >
         <Logout />
-      </Link>
+      </button>
     </div>
   );
 }

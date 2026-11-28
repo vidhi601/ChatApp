@@ -6,7 +6,6 @@ function Users({name,email,onClick}) {
     <div>
 <div
   onClick={() => {
-    console.log("User clicked:", name);
     onClick?.();
   }}
   className="flex items-center space-x-3 mt-5 ml-3 hover:bg-slate-500 rounded-lg w-full cursor-pointer"

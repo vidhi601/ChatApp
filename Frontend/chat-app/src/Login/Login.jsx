@@ -5,7 +5,7 @@ import Input from "../Signup/Input";
 import Heading from "./Heading";
 import SignupLink from "./SignupLink";
 
-function Login() {
+function Login({ setLoggedUser }) {
   const navigate = useNavigate();
 
   const [formdata, setformdata] = useState({
@@ -29,7 +29,6 @@ function Login() {
     setError("");
 
     try {
-      
       const response = await fetch(
         "http://localhost:3004/user/login",
         {
@@ -49,7 +48,6 @@ function Login() {
         return;
       }
 
-      
       const profileResponse = await fetch(
         "http://localhost:3004/user/profile",
         {
@@ -67,12 +65,12 @@ function Login() {
         return;
       }
 
-    
+      // NEW: Send logged-in user data to App.jsx
+      setLoggedUser(profileData.user);
 
       console.log("Logged-in user profile:", profileData.user);
-navigate("/");
 
-      
+      navigate("/");
 
     } catch (error) {
       console.error("Login error:", error);

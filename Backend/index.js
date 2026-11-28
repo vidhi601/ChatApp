@@ -1,47 +1,154 @@
-import express from 'express';
-import dotenv from 'dotenv';
-import "./jwt/generateToken.js";
+
+import express from "express";
+import dotenv from "dotenv";
 import cors from "cors";
-import cookieParser from 'cookie-parser';
+import cookieParser from "cookie-parser";
+import mongoose from "mongoose";
+import dns from "dns";
+import jwt from "jsonwebtoken";
+import { createServer } from "http";
+import { Server } from "socket.io";
+
+import User from "./models/user.js";
+import userroutes from "./routes/userroutes.js";
 import messageRoutes from "./routes/MessageRoutes.js";
 
-const app =express();
-app.use(cors({
-  origin: "http://localhost:5173",
-  credentials: true
-}));
-app.use(express.json());
+dotenv.config();
 
+const app = express();
+const server = createServer(app);
 
-
-
-import userroutes from './routes/userroutes.js';
-import mongoose from 'mongoose';
-import dns from "dns";
-
+const port = process.env.PORT || 3004;
 
 dns.setServers(["8.8.8.8"]);
 
-dotenv.config()
-const port =process.env.PORT;
-const MONGODB_URI=process.env.mongodb_url;
+app.use(cors({
+  origin: "http://localhost:5173",
+  credentials: true,
+}));
 
-try {
-  await mongoose.connect(MONGODB_URI);
-  console.log("MongoDB connected successfully");
-} catch (error) {
-  console.error("MongoDB connection failed:", error.message);
-}
+app.use(express.json());
 app.use(cookieParser());
 
-app.use('/user',userroutes)
+
+const io = new Server(server, {
+  cors: {
+    origin: "http://localhost:5173",
+    credentials: true,
+  },
+});
+
+
+app.set("io", io);
+
+
+const onlineUsers = new Map();
+
+
+io.use(async (socket, next) => {
+  try {
+    const cookieHeader = socket.handshake.headers.cookie || "";
+
+    const tokenCookie = cookieHeader
+      .split(";")
+      .map((item) => item.trim())
+      .find((item) => item.startsWith("token="));
+
+    if (!tokenCookie) {
+      return next(new Error("Unauthorized"));
+    }
+
+    const token = decodeURIComponent(
+      tokenCookie.slice("token=".length)
+    );
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    const authenticatedUser = await User.findById(
+      decoded.userId
+    ).select("_id");
+
+    if (!authenticatedUser) {
+      return next(new Error("User not found"));
+    }
+
+    socket.data.userId = authenticatedUser._id.toString();
+
+    next();
+  } catch (error) {
+    next(new Error("Socket authentication failed"));
+  }
+});
+
+
+io.on("connection", (socket) => {
+  const userId = socket.data.userId;
+
+  socket.join(userId);
+
+  const wasOffline = !onlineUsers.has(userId);
+
+  if (!onlineUsers.has(userId)) {
+    onlineUsers.set(userId, new Set());
+  }
+
+  onlineUsers.get(userId).add(socket.id);
+
+  console.log("User connected:", userId);
+
+  socket.emit(
+    "onlineUsers",
+    Array.from(onlineUsers.keys())
+  );
+
+  if (wasOffline) {
+    io.emit(
+      "onlineUsers",
+      Array.from(onlineUsers.keys())
+    );
+  }
+
+  socket.on("disconnect", () => {
+    const userSockets = onlineUsers.get(userId);
+
+    if (userSockets) {
+      userSockets.delete(socket.id);
+
+      if (userSockets.size === 0) {
+        onlineUsers.delete(userId);
+
+        console.log("User disconnected:", userId);
+
+        io.emit(
+          "onlineUsers",
+          Array.from(onlineUsers.keys())
+        );
+      }
+    }
+  });
+});
+
+
+app.use("/user", userroutes);
 app.use("/message", messageRoutes);
 
-app.get('/' ,(req,res)=>{
-    res.send("hello world vidhi chaudhary");
+app.get("/", (req, res) => {
+  res.send("Baatchit server is running");
+});
 
-})
 
-app.listen(port,()=>{
-    console.log(`server running on ${port}`);
-})
+try {
+  await mongoose.connect(process.env.mongodb_url);
+
+  console.log("MongoDB connected successfully");
+
+  server.listen(port, () => {
+    console.log(`Server running on ${port}`);
+  });
+} catch (error) {
+  console.error("MongoDB connection failed:", error.message);
+  process.exit(1);
+}
