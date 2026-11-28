@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { IoSend } from "react-icons/io5";
 
@@ -11,7 +12,7 @@ function Chatbox({ selectedUser, onMessageSent }) {
 
     try {
       const response = await fetch(
-        `http://localhost:3004/message/${selectedUser._id}`,
+        `https://chatapp-mht6.onrender.com/message/${selectedUser._id}`,
         {
           method: "POST",
           headers: {
@@ -25,13 +26,13 @@ function Chatbox({ selectedUser, onMessageSent }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Message could not be sent");
+        throw new Error(data.error || data.message || "Message could not be sent");
       }
 
       onMessageSent(data);
       setMessage("");
     } catch (error) {
-      console.error(error.message);
+      console.error("Message sending failed:", error.message);
     }
   };
 

@@ -11,7 +11,6 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
   useEffect(() => {
     console.log("Selected user ID:", selectedUser?._id);
     console.log("Online users in Right:", onlineUsers);
-
   }, [selectedUser, onlineUsers]);
 
   useEffect(() => {
@@ -25,7 +24,7 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
     const fetchMessages = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3004/message/${selectedUser._id}`,
+          `https://chatapp-mht6.onrender.com/message/${selectedUser._id}`,
           {
             credentials: "include",
           }
@@ -51,6 +50,8 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
                 new Date(a.createdAt) - new Date(b.createdAt)
             );
           });
+        } else {
+          console.error("Failed to fetch messages:", data.error || data.message);
         }
       } catch (error) {
         console.error("Failed to fetch messages:", error);

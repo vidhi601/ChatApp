@@ -25,7 +25,7 @@ function AppContent() {
     const checkSession = async () => {
       try {
         const response = await fetch(
-          "http://localhost:3004/user/profile",
+          "https://chatapp-mht6.onrender.com/user/profile",
           {
             method: "GET",
             credentials: "include",
