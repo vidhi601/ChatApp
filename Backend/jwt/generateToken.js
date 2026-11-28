@@ -1,3 +1,4 @@
+
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 
@@ -9,10 +10,13 @@ export const generateToken = (userId, res) => {
         process.env.JWT_SECRET
     );
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.cookie("token", token, {
         httpOnly: true,
-        secure: false,
-        sameSite: "strict",
-        maxAge: 7 * 24 * 60 * 60 * 1000
+        secure: isProduction,
+        sameSite: isProduction ? "none" : "strict",
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        path: "/"
     });
 };
