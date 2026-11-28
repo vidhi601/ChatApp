@@ -23,7 +23,11 @@ const port = process.env.PORT || 3004;
 dns.setServers(["8.8.8.8"]);
 
 app.use(cors({
-  origin: "http://localhost:5173",
+  origin: [
+  "http://localhost:5173",
+  "https://chat-app-ropi.vercel.app"
+],
+
   credentials: true,
 }));
 
