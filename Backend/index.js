@@ -22,35 +22,34 @@ const port = process.env.PORT || 3004;
 
 dns.setServers(["8.8.8.8"]);
 
-app.use(cors({
-  origin: [
+const allowedOrigins = [
   "http://localhost:5173",
-  "https://chat-app-ropi.vercel.app"
-],
+  "https://chat-app-ropi.vercel.app",
+  "https://chat-app-silk-mu-87.vercel.app",
+];
 
-  credentials: true,
-}));
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 app.use(cookieParser());
 
-
 const io = new Server(server, {
   cors: {
-    origin: [
-      "http://localhost:5173",
-      "https://chat-app-ropi.vercel.app"
-    ],
+    origin: allowedOrigins,
     credentials: true,
+    methods: ["GET", "POST"],
   },
 });
 
-
 app.set("io", io);
 
-
 const onlineUsers = new Map();
-
 
 io.use(async (socket, next) => {
   try {
@@ -86,10 +85,10 @@ io.use(async (socket, next) => {
 
     next();
   } catch (error) {
+    console.error("Socket authentication error:", error.message);
     next(new Error("Socket authentication failed"));
   }
 });
-
 
 io.on("connection", (socket) => {
   const userId = socket.data.userId;
@@ -106,16 +105,10 @@ io.on("connection", (socket) => {
 
   console.log("User connected:", userId);
 
-  socket.emit(
-    "onlineUsers",
-    Array.from(onlineUsers.keys())
-  );
+  socket.emit("onlineUsers", Array.from(onlineUsers.keys()));
 
   if (wasOffline) {
-    io.emit(
-      "onlineUsers",
-      Array.from(onlineUsers.keys())
-    );
+    io.emit("onlineUsers", Array.from(onlineUsers.keys()));
   }
 
   socket.on("disconnect", () => {
@@ -129,15 +122,11 @@ io.on("connection", (socket) => {
 
         console.log("User disconnected:", userId);
 
-        io.emit(
-          "onlineUsers",
-          Array.from(onlineUsers.keys())
-        );
+        io.emit("onlineUsers", Array.from(onlineUsers.keys()));
       }
     }
   });
 });
-
 
 app.use("/user", userroutes);
 app.use("/message", messageRoutes);
@@ -145,7 +134,6 @@ app.use("/message", messageRoutes);
 app.get("/", (req, res) => {
   res.send("Baatchit server is running");
 });
-
 
 try {
   await mongoose.connect(process.env.mongodb_url);

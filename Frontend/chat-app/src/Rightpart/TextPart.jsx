@@ -10,10 +10,11 @@ function TextPart({ messages, loggedUser }) {
       {messages.map((message) => {
         const senderId =
           typeof message.sender === "object"
-            ? message.sender._id
+            ? message.sender?._id
             : message.sender;
 
-        const isSender = senderId === loggedUser?._id;
+        const isSender =
+          String(senderId) === String(loggedUser?._id);
 
         return (
           <div
@@ -24,9 +25,7 @@ function TextPart({ messages, loggedUser }) {
           >
             <div
               className={`max-w-[70%] rounded-lg p-3 break-words ${
-                isSender
-                  ? "bg-violet-600"
-                  : "bg-slate-700"
+                isSender ? "bg-violet-600" : "bg-slate-700"
               }`}
             >
               {message.text}
