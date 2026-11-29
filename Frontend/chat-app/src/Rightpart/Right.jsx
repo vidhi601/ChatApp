@@ -8,6 +8,12 @@ import { socket } from "../socket";
 function Right({ selectedUser, loggedUser, onlineUsers }) {
   const [messages, setMessages] = useState([]);
 
+  // Check online status data
+  useEffect(() => {
+    console.log("Online users in Right:", onlineUsers);
+    console.log("Selected user ID:", selectedUser?._id);
+  }, [onlineUsers, selectedUser]);
+
   useEffect(() => {
     if (!selectedUser) {
       setMessages([]);
@@ -28,23 +34,7 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
         const data = await response.json();
 
         if (response.ok) {
-          setMessages((prev) => {
-            const combined = [...data, ...prev];
-
-            const uniqueMessages = Array.from(
-              new Map(
-                combined.map((message) => [
-                  message._id,
-                  message,
-                ])
-              ).values()
-            );
-
-            return uniqueMessages.sort(
-              (a, b) =>
-                new Date(a.createdAt) - new Date(b.createdAt)
-            );
-          });
+          setMessages(data);
         } else {
           console.error("Failed to fetch messages:", data.message);
         }
@@ -55,6 +45,7 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
 
     fetchMessages();
 
+    // Receive real-time messages
     const handleNewMessage = (newMessage) => {
       console.log("NEW MESSAGE RECEIVED:", newMessage);
 
@@ -63,7 +54,15 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
           ? newMessage.sender._id
           : newMessage.sender;
 
-      if (String(senderId) === String(selectedUser._id)) {
+      console.log("Sender ID:", String(senderId));
+      console.log("Selected User ID:", String(selectedUser._id));
+
+      const isMatchingUser =
+        String(senderId) === String(selectedUser._id);
+
+      console.log("IDs Match:", isMatchingUser);
+
+      if (isMatchingUser) {
         setMessages((prev) => {
           const alreadyExists = prev.some(
             (message) => message._id === newMessage._id
@@ -83,6 +82,7 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
     };
   }, [selectedUser]);
 
+  // Add message sent by logged-in user
   const handleMessageSent = (newMessage) => {
     setMessages((prev) => {
       const alreadyExists = prev.some(
@@ -95,8 +95,11 @@ function Right({ selectedUser, loggedUser, onlineUsers }) {
     });
   };
 
+  // Check selected user's online status
   const isOnline = selectedUser
-    ? onlineUsers.includes(String(selectedUser._id))
+    ? onlineUsers.some(
+        (id) => String(id) === String(selectedUser._id)
+      )
     : false;
 
   return (
